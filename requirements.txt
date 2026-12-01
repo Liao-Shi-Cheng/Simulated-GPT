@@ -1,0 +1,5 @@
+# A 组（模型 / 训练 / 采样）依赖
+# 安装: pip install -r requirements.txt
+torch>=2.0
+numpy>=1.24
+pyyaml>=6.0

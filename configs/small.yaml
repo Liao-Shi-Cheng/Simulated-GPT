@@ -1,0 +1,33 @@
+# 全唐诗 GPT —— 小模型训练配置（A 组）
+# 用法: python train.py --config configs/small.yaml
+# 参数值来自《工作说明.md》§3.1，请勿随意改动，否则实验结果不可比。
+
+# ---- 路径 ----
+data_dir: data/processed        # 内含 train.bin / val.bin / meta.json（B 组产出）
+out_dir: out                    # checkpoint 与日志输出目录
+ckpt_name: ckpt.pt              # 最佳 checkpoint 文件名
+log_name: train_log.txt         # 训练日志文件名
+
+# ---- 模型结构（参数量约 3.0M，含 weight tying）----
+n_layer: 6
+n_head: 4
+n_embd: 192
+block_size: 256
+dropout: 0.0
+
+# ---- 训练 ----
+batch_size: 32
+grad_accum: 1                   # 梯度累积步数（显存不够时调大）
+max_iters: 5000
+lr: 3.0e-4
+warmup_iters: 200
+min_lr: 3.0e-5
+eval_interval: 250
+eval_iters: 100
+seed: 1337
+
+# ---- 以下为 A 组补充项（原表未列，固定下来保证可复现）----
+weight_decay: 0.1               # AdamW 权重衰减
+grad_clip: 1.0                  # 梯度裁剪阈值
+log_interval: 10                # 每多少步打印一次训练 loss
+device: auto                    # auto / cpu / cuda / mps
