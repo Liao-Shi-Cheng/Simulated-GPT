@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191916">
+  <title>格律诗笺 · Poem-GPT</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="ink-moon" aria-hidden="true"></div>
+  <div class="mountains mountains-back" aria-hidden="true"></div>
+  <div class="mountains mountains-front" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="格律诗笺首页">
+        <span class="brand-seal">律</span>
+        <span>
+          <strong>格律诗笺</strong>
+          <small>POEM-GPT · 约束解码实验</small>
+        </span>
+      </a>
+      <div class="stage-mark">
+        <span>RESEARCH BUILD</span>
+        <i></i>
+        <span id="runtime-label">正在连接模型</span>
+      </div>
+    </header>
+
+    <section class="hero-copy">
+      <p class="eyebrow">STRUCTURED GENERATION · 五言绝句</p>
+      <h1>以律为骨，<span>借模型落笔。</span></h1>
+      <p class="intro" id="intro-copy">选定策略，约束每一个字。正在连接 A 的 Transformer 模型与 B 的平水韵格律引擎。</p>
+    </section>
+
+    <section class="workspace">
+      <form class="control-panel paper-panel" id="generator-form">
+        <div class="panel-heading">
+          <span class="panel-number">壹</span>
+          <div>
+            <p>落笔之前</p>
+            <h2>择格与设签</h2>
+          </div>
+        </div>
+
+        <fieldset class="field-group">
+          <legend>生成策略</legend>
+          <div class="strategy-grid">
+            <label class="strategy-option">
+              <input type="radio" name="strategy" value="fixed" checked>
+              <b>固定</b>
+              <small>指定句式</small>
+            </label>
+            <label class="strategy-option">
+              <input type="radio" name="strategy" value="sample">
+              <b>自然</b>
+              <small>按语料频率</small>
+            </label>
+            <label class="strategy-option">
+              <input type="radio" name="strategy" value="search">
+              <b>寻优</b>
+              <small>多候选搜索</small>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group" id="pattern-field">
+          <legend>首句格式</legend>
+          <div class="pattern-grid">
+            <label class="pattern-option">
+              <input type="radio" name="first" value="A" checked>
+              <span class="pattern-letter">A</span>
+              <span class="pattern-copy"><b>仄起</b><small>首句不入韵</small></span>
+            </label>
+            <label class="pattern-option">
+              <input type="radio" name="first" value="B">
+              <span class="pattern-letter">B</span>
+              <span class="pattern-copy"><b>平起</b><small>首句入韵</small></span>
+            </label>
+            <label class="pattern-option">
+              <input type="radio" name="first" value="C">
+              <span class="pattern-letter">C</span>
+              <span class="pattern-copy"><b>平起</b><small>首句不入韵</small></span>
+            </label>
+            <label class="pattern-option">
+              <input type="radio" name="first" value="D">
+              <span class="pattern-letter">D</span>
+              <span class="pattern-copy"><b>仄起</b><small>首句入韵</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field-group" id="rhyme-field" hidden>
+          <label for="rhyme-groups">搜索范围</label>
+          <select class="select-control" id="rhyme-groups" name="rhyme_groups">
+            <option value="4">4 个高频韵部</option>
+            <option value="10" selected>10 个高频韵部</option>
+            <option value="20">20 个高频韵部</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="temperature">温度</label>
+            <output id="temperature-output" for="temperature">0.8</output>
+          </div>
+          <input id="temperature" name="temperature" type="range" min="0.3" max="1.2" value="0.8" step="0.1">
+          <div class="range-notes"><span>守律</span><span>随机</span></div>
+        </div>
+
+        <div class="field-group">
+          <label for="seed">随缘签号</label>
+          <div class="seed-row">
+            <input id="seed" name="seed" type="number" min="0" max="4294967295" value="1337">
+            <button class="ghost-button" id="random-seed" type="button" title="换一个随机种子">换一签</button>
+          </div>
+        </div>
+
+        <div class="method-note">
+          <span>当前策略</span>
+          <b id="method-title">FIXED · 固定格式</b>
+          <small id="method-copy">指定首句格式，逐字屏蔽不合平仄与韵部的字</small>
+        </div>
+
+        <button class="generate-button" id="generate-button" type="submit">
+          <span class="button-seal">生</span>
+          <span class="button-copy">
+            <b>生成一首</b>
+            <small>约一秒落笔</small>
+          </span>
+          <span class="button-arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <article class="poem-panel paper-panel" id="poem-panel" aria-live="polite">
+        <div class="panel-heading">
+          <span class="panel-number">贰</span>
+          <div>
+            <p>格律校验通过</p>
+            <h2>今日诗笺</h2>
+          </div>
+          <span class="validation-stamp" id="validation-stamp">待落笔</span>
+        </div>
+
+        <div class="poem-stage">
+          <span class="poem-orbit" aria-hidden="true"></span>
+          <div class="poem-watermark" aria-hidden="true">诗</div>
+          <div class="poem-copy" id="poem-copy">
+            <p class="empty-title">一纸留白</p>
+            <p class="empty-hint">选择格式，点击「生成一首」<br>让约束解码替你落笔</p>
+          </div>
+          <div class="poem-seal" aria-hidden="true">
+            <span>格</span><span>律</span>
+          </div>
+        </div>
+
+        <div class="metrics" id="metrics" hidden>
+          <div class="metric">
+            <span>格式</span>
+            <b id="metric-pattern">—</b>
+          </div>
+          <div class="metric">
+            <span>落笔耗时</span>
+            <b id="metric-time">—</b>
+          </div>
+          <div class="metric">
+            <span>约束代价</span>
+            <b id="metric-masked">—</b>
+          </div>
+          <div class="metric">
+            <span>整句重试</span>
+            <b id="metric-retry">—</b>
+          </div>
+        </div>
+
+        <footer class="poem-footer">
+          <span id="poem-meta">随机模型 · 等待生成</span>
+          <button id="copy-button" class="copy-button" type="button" disabled>复制诗笺</button>
+        </footer>
+      </article>
+    </section>
+
+    <footer class="page-footer">
+      <span>格律引擎：平水韵 · 中古音</span>
+      <span class="footer-line"></span>
+      <span id="footer-runtime">正在加载最终模型</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

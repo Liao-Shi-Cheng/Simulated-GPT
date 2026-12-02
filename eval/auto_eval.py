@@ -13,6 +13,7 @@ from decoding.decode import (
     RandomLogitsModel,
     SmokeTokenizer,
     generate,
+    load_checkpoint,
 )
 from prosody import check
 
@@ -83,15 +84,41 @@ def evaluate_results(results: list[GenerationResult]) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="W1 auto-evaluation smoke test")
+    parser = argparse.ArgumentParser(description="Automatic constrained-generation evaluation")
+    parser.add_argument("--ckpt", help="A 交付的 out/ckpt.pt；省略时运行随机烟雾测试")
+    parser.add_argument("--meta", help="可选的 data/processed/meta.json 路径")
+    parser.add_argument("--device", default="auto")
+    parser.add_argument("--first", choices=list("ABCD"), help="固定首句格式；默认轮流 A/B/C/D")
+    parser.add_argument(
+        "--strategy",
+        default="fixed",
+        choices=["fixed", "sample", "search"],
+    )
+    parser.add_argument("--rhyme-groups", type=int, default=10)
     parser.add_argument("--count", type=int, default=8)
     parser.add_argument("--seed", type=int, default=1337)
+    parser.add_argument("--temperature", type=float, default=0.8)
     args = parser.parse_args()
 
-    tokenizer = SmokeTokenizer()
-    model = RandomLogitsModel(tokenizer.vocab_size, seed=args.seed + 1)
+    if args.ckpt:
+        model, tokenizer = load_checkpoint(
+            args.ckpt,
+            meta_path=args.meta,
+            device=args.device,
+        )
+    else:
+        tokenizer = SmokeTokenizer()
+        model = RandomLogitsModel(tokenizer.vocab_size, seed=args.seed + 1)
     results = [
-        generate(model, tokenizer, first="ABCD"[i % 4], strategy="fixed", seed=args.seed + i)
+        generate(
+            model,
+            tokenizer,
+            first=args.first or "ABCD"[i % 4],
+            strategy=args.strategy,
+            temperature=args.temperature,
+            seed=args.seed + i,
+            rhyme_groups=args.rhyme_groups,
+        )
         for i in range(args.count)
     ]
     print(json.dumps(evaluate_results(results), ensure_ascii=False, indent=2))

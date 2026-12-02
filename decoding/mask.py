@@ -107,7 +107,16 @@ def _allowed_ids(allowed: set[str], tokenizer) -> dict[int, str]:
             token_id = tokenizer.id_of(ch)
         except (KeyError, ValueError, TypeError):
             continue
-        if isinstance(token_id, int) and token_id >= 0:
+        if not isinstance(token_id, int) or token_id < 0:
+            continue
+        try:
+            actual = tokenizer.char_of(token_id)
+        except (IndexError, KeyError, TypeError):
+            continue
+        # A's CharTokenizer maps unknown characters to <unk>. Do not let an
+        # out-of-vocabulary allowed character smuggle the <unk> token into the
+        # mask: that would produce a multi-character "next token".
+        if actual == ch:
             ids[token_id] = ch
     return ids
 
